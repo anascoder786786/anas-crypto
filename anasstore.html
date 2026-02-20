@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anas Raza Crypto Store</title>
+<style>
+/* GENERAL */
+body{margin:0;font-family:Segoe UI, sans-serif;overflow:hidden;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);color:white;}
+.hidden{display:none;}
+
+/* CARDS & CONTAINER */
+.container{max-width:500px;margin:40px auto;padding:20px;background:#1c1c1c;border-radius:12px;}
+input,select{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:none;}
+button{padding:10px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;}
+.green{background:#28a745;color:white;}
+.red{background:#dc3545;color:white;}
+.gold{background:#FFD700;}
+
+/* SIDE MENU */
+.sideMenu{width:220px;background:#111;height:100vh;position:fixed;left:0;top:0;padding-top:20px;}
+.sideMenu h3{text-align:center;color:#FFD700;margin-bottom:20px;}
+.sideMenu button{width:90%;margin:8px;}
+.main{margin-left:240px;padding:20px;}
+.balanceBox{display:flex;gap:20px;}
+.balance{flex:1;background:#000;padding:20px;border-radius:10px;text-align:center;}
+@media(max-width:768px){.sideMenu{position:relative;width:100%;height:auto;}.main{margin-left:0;}.balanceBox{flex-direction:column;}}
+
+/* FALLING COINS */
+.coin{position:absolute;top:-50px;pointer-events:none;animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-50px) rotate(0deg);}100%{transform:translateY(110vh) rotate(360deg);}}
+
+/* CUSTOMER SERVICE POPUP */
+#customerServiceBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#1c1c1c;padding:20px;border-radius:10px;text-align:center;z-index:20;}
+#customerServiceBox h3{color:#FFD700;}
+#customerServiceBox a{text-decoration:none;color:white;}
+#customerServiceBox button{padding:8px 12px;border:none;border-radius:6px;background:#FFD700;cursor:pointer;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<!-- FALLING COINS SCRIPT -->
+<script>
+const coinsArr = [
+  "https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=025",
+  "https://cryptologos.cc/logos/ethereum-eth-logo.png?v=025",
+  "https://cryptologos.cc/logos/tron-trx-logo.png?v=025",
+  "https://cryptologos.cc/logos/dogecoin-doge-logo.png?v=025",
+  "https://cryptologos.cc/logos/litecoin-ltc-logo.png?v=025"
+];
+
+function createCoin(){
+  const coin = document.createElement("img");
+  coin.src = coinsArr[Math.floor(Math.random()*coinsArr.length)];
+  coin.classList.add("coin");
+
+  // Random horizontal position, side by side effect
+  const sidePositions = [5,20,35,50,65,80];
+  coin.style.left = sidePositions[Math.floor(Math.random()*sidePositions.length)] + "vw";
+
+  // Random animation duration
+  coin.style.animationDuration = 7 + Math.random()*5 + "s";
+
+  // Random size
+  const size = 25 + Math.random()*25;
+  coin.style.width = size + "px";
+  coin.style.height = size + "px";
+
+  document.body.appendChild(coin);
+
+  // Remove coin after animation ends
+  coin.addEventListener("animationend", ()=>coin.remove());
+}
+
+// Very light spawn rate
+setInterval(createCoin, 2000);
+</script>
+
+<!-- AUTH PAGE -->
+<div id="authPage" class="container">
+
+<div class="card" id="signupCard">
+<h2>Signup</h2>
+<input type="email" id="suEmail" placeholder="Email">
+<input type="password" id="suPass" placeholder="Password">
+<button class="gold" onclick="signup()">Signup</button>
+<p id="suMsg"></p>
+<p>Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<div class="card hidden" id="loginCard">
+<h2>Login</h2>
+<input type="email" id="liEmail" placeholder="Email">
+<input type="password" id="liPass" placeholder="Password">
+<button class="gold" onclick="login()">Login</button>
+<p id="liMsg"></p>
+<p>No account? <a href="#" onclick="showSignup()">Signup</a></p>
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+<div class="sideMenu">
+<h3>Menu</h3>
+<button onclick="showDashboard()">Dashboard</button>
+<button onclick="showDeposit()">Deposit</button>
+<button onclick="showCustomerService()">Customer Service</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+<div id="dashContent">
+<h2>Dashboard</h2>
+
+<div class="container card">
+<h3>Introduction</h3>
+<p>My name is Anas. I am 15 years old professional crypto dealer. I buy and sell coins in any currency worldwide.</p>
+</div>
+
+<div class="balanceBox">
+<div class="balance"><h3>Total Balance</h3><p id="balance">0</p></div>
+<div class="balance"><h3>Total Spent</h3><p id="spent">0</p></div>
+</div>
+
+<div class="container card">
+<h3>Buy / Sell</h3>
+<select id="coin">
+<option>USDT</option>
+<option>TRX</option>
+<option>DOGE</option>
+<option>ETH</option>
+<option>BTC</option>
+</select>
+<input type="number" id="amount" placeholder="Enter Amount">
+<input type="text" id="accountAddress" placeholder="Enter Wallet / Account Address">
+<button class="green" onclick="buy()">Buy</button>
+<button class="red" onclick="sell()">Sell</button>
+<p id="tradeMsg"></p>
+</div>
+</div>
+
+<!-- DEPOSIT PAGE -->
+<div id="depositPage" class="hidden">
+<h2>Deposit</h2>
+<div class="container card">
+<select id="method" onchange="methodChange()">
+<option value="">Select Method</option>
+<option value="crypto">Crypto</option>
+<option value="jazz">JazzCash / EasyPaisa</option>
+</select>
+
+<div id="cryptoBox" class="hidden">
+<select id="cryptoCoin">
+<option>USDT - TYXJmEGwW6te7s5x7GvbKS2qgcpafotSfy</option>
+<option>TRX - TYXJmEGwW6te7s5x7GvbKS2qgcpafotSfy</option>
+<option>DOGE - DQ4oda3GMFrANJBxLrHjbMYb2GLch4xeNE</option>
+<option>ETH - 0xb79ddd2dc8ffd36239b60f29082383823edfde33</option>
+<option>BTC - 0xb79ddd2dc8ffd36239b60f29082383823edfde33</option>
+</select>
+<input type="file">
+<input type="email" placeholder="Enter Account Email">
+<button onclick="depositSubmit()">Submit</button>
+</div>
+
+<div id="jazzBox" class="hidden">
+<p>Send to: 03246212898</p>
+<p>Name: Zahida Parveen</p>
+<p>Min: 1000 | Max: 50000</p>
+<input type="file">
+<input type="email" placeholder="Enter Account Email">
+<button onclick="depositSubmit()">Submit</button>
+</div>
+</div>
+</div>
+
+<!-- CUSTOMER SERVICE POPUP -->
+<div id="customerServiceBox" class="hidden">
+<h3>Customer Service</h3>
+<p>Contact us on WhatsApp:</p>
+<a href="https://wa.me/923246212898" target="_blank">
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="40" style="vertical-align:middle;">
++92 324 6212898
+</a>
+<br>
+<button onclick="closeCustomerService()">Close</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let users=JSON.parse(localStorage.getItem("users"))||[];
+let currentUser=null;
+
+/* Signup/Login */
+function signup(){
+let email=suEmail.value; let pass=suPass.value;
+if(users.find(u=>u.email===email)){suMsg.innerText="Account already exists";return;}
+users.push({email:email,password:pass,balance:0,spent:0});
+localStorage.setItem("users",JSON.stringify(users));
+suMsg.innerText="Signup success. Login now.";
+}
+function showLogin(){signupCard.classList.add("hidden"); loginCard.classList.remove("hidden");}
+function showSignup(){loginCard.classList.add("hidden"); signupCard.classList.remove("hidden");}
+function login(){
+let email=liEmail.value; let pass=liPass.value;
+let user=users.find(u=>u.email===email && u.password===pass);
+if(!user){liMsg.innerText="Invalid login"; return;}
+currentUser=user; authPage.classList.add("hidden"); dashboard.classList.remove("hidden"); updateUI();
+}
+function logout(){currentUser=null; dashboard.classList.add("hidden"); authPage.classList.remove("hidden");}
+
+/* Update UI */
+function updateUI(){balance.innerText=currentUser.balance; spent.innerText=currentUser.spent;}
+
+/* Buy / Sell */
+function buy(){
+let amt=parseFloat(amount.value);
+if(currentUser.balance>=amt){currentUser.balance-=amt; currentUser.spent+=amt; localStorage.setItem("users",JSON.stringify(users)); tradeMsg.innerText="Purchase successful"; updateUI();}
+else tradeMsg.innerText="Insufficient balance";
+}
+function sell(){let amt=parseFloat(amount.value); currentUser.balance+=amt; localStorage.setItem("users",JSON.stringify(users)); tradeMsg.innerText="Sell request submitted"; updateUI();}
+
+/* Deposit */
+function showDeposit(){dashContent.classList.add("hidden"); depositPage.classList.remove("hidden");}
+function showDashboard(){depositPage.classList.add("hidden"); dashContent.classList.remove("hidden");}
+function methodChange(){let val=method.value; cryptoBox.classList.add("hidden"); jazzBox.classList.add("hidden"); if(val==="crypto") cryptoBox.classList.remove("hidden"); if(val==="jazz") jazzBox.classList.remove("hidden");}
+function depositSubmit(){alert("Deposit request submitted. Admin will confirm soon.");}
+
+/* Customer Service */
+function showCustomerService(){customerServiceBox.classList.remove("hidden");}
+function closeCustomerService(){customerServiceBox.classList.add("hidden");}
+</script>
+</body>
+</html>
